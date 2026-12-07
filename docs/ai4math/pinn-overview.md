@@ -30,39 +30,76 @@ PINN可以求解偏微分方程（这是一句废话），然而，连草履虫�
 f = u_t- \mathcal{N}\,u
 ```
 
-MSE=MSE_u+MSE_f
+```math
+MSE = MSE_u + MSE_f
+```
 
-MSEu=Nu1∑i=1Nu∣u(tiu,xiu)−ui∣2,
+```math
+MSE_u = \frac{1}{N_u}\sum_{i=1}^{N_u}\left|u(t_u^i, x_u^i) - u^i\right|^2,
+```
 
-MSEf=Nf1∑i=1Nf∣f(tif,xif)∣2.
+```math
+MSE_f = \frac{1}{N_f}\sum_{i=1}^{N_f}\left|f(t_f^i, x_f^i)\right|^2.
+```
 
-Here, {tiu,xiu,ui}i=1Nu denote the initial and boundary training data on u(t,x) and {tif,xif}i=1Nf specify the collocations points for f(t,x).
+Here, $\{t_u^i, x_u^i, u^i\}_{i=1}^{N_u}$ denote the initial and boundary training data on $u(t,x)$ and $\{t_f^i, x_f^i\}_{i=1}^{N_f}$ specify the collocations points for $f(t,x)$.
 
 相比于过去自动微分算法主要将其作为黑箱子使用，在PINN方法中确实对于神经网络函数u关于时间与空间进行了自动微分，有点类似于考虑神经网络函数空间选取一组基，然后在一个特定的度量下让其最小。
 
 原文选取的算例为一维薛定谔方程
 
-iht + 0.5hxx + |h|^2h = 0, x ∈ [−5, 5], t ∈ [0,π/2], (5)
+```math
+i h_t + 0.5 h_{xx} + |h|^2 h = 0, \quad x \in [-5, 5], \quad t \in [0,\pi/2], \quad (5)
+```
 
- h(0, x) = 2 sech(x), h(t,−5) = h(t, 5), hx(t,−5) = hx(t, 5), where h(t, x) is the complex-valued solution. 
+```math
+h(0, x) = 2 \operatorname{sech}(x), \quad h(t,-5) = h(t, 5), \quad h_x(t,-5) = h_x(t, 5),
+```
 
-Let us define f (t, x) to be given by f := iht + 0.5hxx + |h| 2h,
+where $h(t, x)$ is the complex-valued solution.
+
+Let us define $f(t, x)$ to be given by $f := i h_t + 0.5 h_{xx} + |h|^2 h$,
 
 原神经网络是一个复数函数。
 
-MSE = MSE0 + MSEb + MSE f , (6) where MSE0 = 1 N0  N0 i=1 |h(0, xi 0) − hi 0| 2, MSEb = 1 Nb  Nb i=1  |hi (t i b,−5) − hi (t i b, 5)| 2 + |hi x(t i b,−5) − hi x(t i b, 5)| 2  , and MSE f = 1 N f  N f i=1 | f (t i f , xi f )| 2
+```math
+MSE = MSE_0 + MSE_b + MSE_f, \quad (6)
+```
 
-当然，这是一种连续步长的方法。同样的，PINN还可以有离散的情况，这就需要我们借鉴Runge-Kutta算法：通过考虑一系列的中间点，并且有： un i := un+ci + t q j=1 aijN [un+c j], i = 1,..., q, un q+1 := un+1 + t q j=1 b jN [un+c j].
+where
+
+```math
+MSE_0 = \frac{1}{N_0}\sum_{i=1}^{N_0}\left|h(0, x_0^i) - h_0^i\right|^2,
+```
+
+```math
+MSE_b = \frac{1}{N_b}\sum_{i=1}^{N_b}\left(\left|h^i(t_b^i,-5) - h^i(t_b^i, 5)\right|^2 + \left|h_x^i(t_b^i,-5) - h_x^i(t_b^i, 5)\right|^2\right),
+```
+
+and
+
+```math
+MSE_f = \frac{1}{N_f}\sum_{i=1}^{N_f}\left|f(t_f^i, x_f^i)\right|^2.
+```
+
+当然，这是一种连续步长的方法。同样的，PINN还可以有离散的情况，这就需要我们借鉴Runge-Kutta算法：通过考虑一系列的中间点，并且有：
+
+```math
+\begin{aligned}
+u^n_i &:= u^{n+c_i} + \Delta t \sum_{j=1}^{q} a_{ij}\mathcal{N}[u^{n+c_j}], \quad i = 1,\ldots, q, \\
+u^n_{q+1} &:= u^{n+1} + \Delta t \sum_{j=1}^{q} b_j\mathcal{N}[u^{n+c_j}].
+\end{aligned}
+```
 
 因此，可以考虑一个多输出的情况，
 
-physics-informed neural network that takes x as an input and outputs  un 1(x), . . . , un q(x), un q+1(x)  . 
+physics-informed neural network that takes $x$ as an input and outputs $u^n_1(x),\ldots,u^n_q(x),u^n_{q+1}(x)$.
 
 回到原文中提到的算例，Allen-Chan方程
 
 除了用于求解方程，PINN还可以被用于基于数据发现方程，即反问题。
 
-f := ut + N [u; λ]
+$f := u_t + \mathcal{N}[u;\lambda]$
 
 我们考虑一个流体力学的问题
 
@@ -70,7 +107,12 @@ f := ut + N [u; λ]
 u_t+\lambda_1(f(u)_x+vu_y)
 ```
 
-ut + λ1(uux + vuy) = −px + λ2(uxx + uyy), vt + λ1(uvx + v v y) = −py + λ2(vxx + v yy),
+```math
+\begin{aligned}
+u_t + \lambda_1(u u_x + v u_y) &= -p_x + \lambda_2(u_{xx} + u_{yy}), \\
+v_t + \lambda_1(u v_x + v v_y) &= -p_y + \lambda_2(v_{xx} + v_{yy}),
+\end{aligned}
+```
 
 之后，以PINN为基础的算法又开始被“发现”了一系列的优势：
 

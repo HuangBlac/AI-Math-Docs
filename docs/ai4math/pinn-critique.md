@@ -42,11 +42,15 @@ NTK（Neural Tangent Kernel）神经正切核讨论的是一类极限情况，�
 
 初始化时：神经网络 ≈ 高斯过程（GP） 
 
-f(x,θ)∼N(0,Σ(x,x′))
+```math
+f(x,\theta)\sim\mathcal{N}(0,\Sigma(x,x'))
+```
 
 训练时：神经网络 ≈ 核回归 
 
-fNTK(x)=Kx,training⋅Ktraining,training−1⋅y
+```math
+f_{NTK}(x)=K_{x,\mathrm{training}}\cdot K_{\mathrm{training},\mathrm{training}}^{-1}\cdot y
+```
 
 而且核矩阵在训练过程中保持常数
 
@@ -68,33 +72,49 @@ fNTK(x)=Kx,training⋅Ktraining,training−1⋅y
 
 首先我们来计算一下，对于这样的深度学习网络之中的NTK正切核矩阵到底是怎么样的
 
-考虑一个简单的边值PDE问题：其中 L 表示一个微分算子
+考虑一个简单的边值PDE问题：其中 $L$ 表示一个微分算子
 
-Lu(x)=f(x),x∈Ω
+```math
+Lu(x)=f(x),\quad x\in\Omega
+```
 
-u(x)=g(x),x∈∂Ω
+```math
+u(x)=g(x),\quad x\in\partial\Omega
+```
 
 可以定义一个PINN损失函数： 
 
-L(θ)=Lb(θ)+Lr(θ)
+```math
+L(\theta)=L_b(\theta)+L_r(\theta)
+```
 
 其中边界损失：
 
-Lb(θ)=12Nb∑i=1Nb|u(xib,θ)−g(xib)|2
+```math
+L_b(\theta)=\frac{1}{2N_b}\sum_{i=1}^{N_b}\left|u(x_i^b,\theta)-g(x_i^b)\right|^2
+```
 
 PDE残差损失： 
 
-Lr(θ)=12Nr∑i=1Nr|Lu(xir,θ)−f(xir)|2
+```math
+L_r(\theta)=\frac{1}{2N_r}\sum_{i=1}^{N_r}\left|Lu(x_i^r,\theta)-f(x_i^r)\right|^2
+```
 
 NTK矩阵定义： 
 
-K(t)=(Kuu(t)Kur(t)Kru(t)Krr(t))
+```math
+K(t)=\begin{pmatrix} K_{uu}(t) & K_{ur}(t) \\ K_{ru}(t) & K_{rr}(t) \end{pmatrix}
+```
 
 其中： 
 
-(Kuu)ij=∂u(xib,θ)∂θ⋅∂u(xjb,θ)∂θ
+```math
+(K_{uu})_{ij}=\frac{\partial u(x_i^b,\theta)}{\partial\theta}\cdot\frac{\partial u(x_j^b,\theta)}{\partial\theta}
+```
 
-(Krr)ij=∂Lu(xir,θ)∂θ⋅∂Lu(xjr,θ)∂θ
+```math
+(K_{rr})_{ij}=\frac{\partial Lu(x_i^r,\theta)}{\partial\theta}\cdot\frac{\partial Lu(x_j^r,\theta)}{\partial\theta}
+```
 
 ## 谱偏差：为什么PINN学得慢？
 
@@ -102,11 +122,15 @@ K(t)=(Kuu(t)Kur(t)Kru(t)Krr(t))
 
 NTK核矩阵，其特征值分布为 
 
-K=QTΛQ,Λ=diag(λ1,λ2,…,λN)
+```math
+K=Q^{T}\Lambda Q,\quad\Lambda=\mathrm{diag}(\lambda_1,\lambda_2,\ldots,\lambda_N)
+```
 
 此时，训练误差衰减： 
 
-‖error(t)‖≈‖e−Kt‖
+```math
+\|\mathrm{error}(t)\|\approx\|e^{-Kt}\|
+```
 
 不同的特征值会带来谱偏差现象：
 
@@ -133,9 +157,11 @@ PPT图示（文字描述）：
 
 PINN的损失函数包含多个项： 
 
-L=λbLb+λrLr
+```math
+L=\lambda_b L_b+\lambda_r L_r
+```
 
-- Lb 和 Lr 的收敛速度可能相差数十个数量级
+- $L_b$ 和 $L_r$ 的收敛速度可能相差数十个数量级
 - 导致某些项已收敛而另一些项仍很大
 - 传统的固定权重无法解决
 
@@ -155,17 +181,25 @@ PPT图示：
 
 ## **算法：动态权重调整**
 
-每 k 步更新权重： 
+每 $k$ 步更新权重：
 
-λb(k+1)=λb(k)⋅tr(Krr)tr(Kuu)
+```math
+\lambda_b^{(k+1)}=\lambda_b^{(k)}\cdot\frac{\mathrm{tr}(K_{rr})}{\mathrm{tr}(K_{uu})}
+```
 
-λr(k+1)=λr(k)⋅tr(Kuu)tr(Krr)
+```math
+\lambda_r^{(k+1)}=\lambda_r^{(k)}\cdot\frac{\mathrm{tr}(K_{uu})}{\mathrm{tr}(K_{rr})}
+```
 
 或者使用梯度归一化： 
 
-g~b=gb‖gb‖,g~r=gr‖gr‖
+```math
+\tilde{g}_b=\frac{g_b}{\|g_b\|},\quad\tilde{g}_r=\frac{g_r}{\|g_r\|}
+```
 
-Lnew=Lb+Lr
+```math
+L_{\mathrm{new}}=L_b+L_r
+```
 
 文案： 基于NTK分析，作者提出了一种自适应训练算法。核心思想是根据NTK特征值的trace来动态调整不同损失项的权重，使得不同组件的收敛速度达到平衡。
 
@@ -173,11 +207,15 @@ Lnew=Lb+Lr
 
 PPT内容： **实验1：一维Poisson方程** 
 
-uxx=f(x),x∈[−1,1]
+```math
+u_{xx}=f(x),\quad x\in[-1,1]
+```
 
-u(−1)=u(1)=0
+```math
+u(-1)=u(1)=0
+```
 
-真解：u(x)=sin⁡(πx)
+真解：$u(x)=\sin(\pi x)$
 
 结果对比：
 
@@ -186,7 +224,7 @@ u(−1)=u(1)=0
 | 标准PINN   | 1.2e-2     |
 | + 动态权重 | 3.1e-4     |
 
-**实验2：多尺度问题** 高频解 u(x)=sin⁡(10πx)
+**实验2：多尺度问题** 高频解 $u(x)=\sin(10\pi x)$
 
 | 方法       | 相对L2误差 |
 | ---------- | ---------- |
@@ -199,31 +237,65 @@ u(−1)=u(1)=0
 
 Cauchy-Riemann方程是一类什么样的方程：
 
-∂u∂t=∂v∂x∂v∂t=−∂u∂x 其次，构造了如下的能量方法： E(t)=∑k=0∞(ρkk!)2∫(|∂xku|2+|∂xkv|2)dx 
+```math
+\frac{\partial u}{\partial t}=\frac{\partial v}{\partial x},\quad\frac{\partial v}{\partial t}=-\frac{\partial u}{\partial x}
+```
 
-对E关于t求导，考虑 ρ=ρ(t) ，得到两项
+其次，构造了如下的能量方法：
 
-E(t)=∑k=0∞2kρ(ρkk!)2∫(|∂xku|2+|∂xkv|2)dx+∑k=0∞(ρkk!)2ddt∫(|∂xku|2+|∂xkv|2)dx 
+```math
+E(t)=\sum_{k=0}^{\infty}\left(\frac{\rho^{k}}{k!}\right)^{2}\int\left(|\partial_{x}^{k}u|^{2}+|\partial_{x}^{k}v|^{2}\right)\,dx
+```
+
+对$E$关于$t$求导，考虑 $\rho=\rho(t)$ ，得到两项
+
+```math
+E(t)=\sum_{k=0}^{\infty}\frac{2k}{\rho}\left(\frac{\rho^{k}}{k!}\right)^{2}\int\left(|\partial_{x}^{k}u|^{2}+|\partial_{x}^{k}v|^{2}\right)\,dx+\sum_{k=0}^{\infty}\left(\frac{\rho^{k}}{k!}\right)^{2}\frac{d}{dt}\int\left(|\partial_{x}^{k}u|^{2}+|\partial_{x}^{k}v|^{2}\right)\,dx
+```
 
 这是两个部分组成的，可以考虑一个函数： 
 
-Y(t)=∑k=0∞2kρ(ρkk!)2∫(|∂xku|2+|∂xkv|2)dx 
+```math
+Y(t)=\sum_{k=0}^{\infty}\frac{2k}{\rho}\left(\frac{\rho^{k}}{k!}\right)^{2}\int\left(|\partial_{x}^{k}u|^{2}+|\partial_{x}^{k}v|^{2}\right)\,dx
+```
 
-因此函数的第一项实际上就是 ρ′(t)Y(t) 
+因此函数的第一项实际上就是 $\rho'(t)Y(t)$
 
 第二项则考虑进行放缩
 
-∑k=0∞ddt∫(|∂xku|2+|∂xkv|2)dx≤∑k=0∞∫(∂xku∂xk(∂tu)+∂xkv∂xk(∂tv))dx≤∑k=0∞∫(∂xku∂xk+1v)−∂xkv∂xk+1udx≤∑k=0∞(∫∂xku2)12(∫∂xk+1v2)12+∑k=0∞(∫∂xkv2)12(∫∂xk+1u2)12=A 
+```math
+\begin{aligned}
+&\sum_{k=0}^{\infty}\frac{d}{dt}\int\left(|\partial_{x}^{k}u|^{2}+|\partial_{x}^{k}v|^{2}\right)\,dx\\
+&\le\sum_{k=0}^{\infty}\int\left(\partial_{x}^{k}u\,\partial_{x}^{k}(\partial_{t}u)+\partial_{x}^{k}v\,\partial_{x}^{k}(\partial_{t}v)\right)\,dx\\
+&\le\sum_{k=0}^{\infty}\int\left(\partial_{x}^{k}u\,\partial_{x}^{k+1}v-\partial_{x}^{k}v\,\partial_{x}^{k+1}u\right)\,dx\\
+&\le\sum_{k=0}^{\infty}\left(\int(\partial_{x}^{k}u)^{2}\right)^{1/2}\left(\int(\partial_{x}^{k+1}v)^{2}\right)^{1/2}
++\sum_{k=0}^{\infty}\left(\int(\partial_{x}^{k}v)^{2}\right)^{1/2}\left(\int(\partial_{x}^{k+1}u)^{2}\right)^{1/2}=A
+\end{aligned}
+```
 
 这样的到了相似的两项，继续进行放缩：
 
-∑k=0∞(ρkk!)2(∫∂xkv2)12(∫∂xk+1u2)12≤∑k=0∞kρ(ρkk!)2(∫∂xkv2)+∑k=0∞ρk(ρkk!)2(∫∂xk+1v2)=∑k=0∞kρ(ρkk!)2(∫∂xku2)+∑k=0∞k+1k(ρk+1k+1!)2(∫∂xk+1v2) 
+```math
+\begin{aligned}
+&\sum_{k=0}^{\infty}\left(\frac{\rho^{k}}{k!}\right)^{2}\left(\int(\partial_{x}^{k}v)^{2}\right)^{1/2}\left(\int(\partial_{x}^{k+1}u)^{2}\right)^{1/2}\\
+&\le\sum_{k=0}^{\infty}\frac{k}{\rho}\left(\frac{\rho^{k}}{k!}\right)^{2}\left(\int(\partial_{x}^{k}v)^{2}\right)
++\sum_{k=0}^{\infty}\frac{\rho}{k}\left(\frac{\rho^{k}}{k!}\right)^{2}\left(\int(\partial_{x}^{k+1}v)^{2}\right)\\
+&=\sum_{k=0}^{\infty}\frac{k}{\rho}\left(\frac{\rho^{k}}{k!}\right)^{2}\left(\int(\partial_{x}^{k}u)^{2}\right)
++\sum_{k=0}^{\infty}\frac{k+1}{k}\left(\frac{\rho^{k+1}}{(k+1)!}\right)^{2}\left(\int(\partial_{x}^{k+1}v)^{2}\right)
+\end{aligned}
+```
 
 而对于另一项，求和同样可以得到：
 
-A=Y(t)+∑k+1k(ρk+1k+1!)2(∫∂xk+1v2)≤Y(t)+2Y(t) 
+```math
+A=Y(t)+\sum\frac{k+1}{k}\left(\frac{\rho^{k+1}}{(k+1)!}\right)^{2}\left(\int(\partial_{x}^{k+1}v)^{2}\right)\le Y(t)+2Y(t)
+```
 
-因此 E(t)≤(3+ρ′(t))Y(t) 
+因此
+
+```math
+E(t)\le(3+\rho'(t))Y(t)
+```
 
 我们先来考虑一个简单的二阶线性偏微分方程：
 
@@ -239,31 +311,39 @@ u-\Delta u = f
 \int_{\Omega} (ug-\Delta u g)dx = \int fg
 ```
 
-这里就使用小名鼎鼎的Reisz表示定理，对于一个Hilbert空间上的内积(u,g)
+这里就使用小名鼎鼎的Reisz表示定理，对于一个Hilbert空间上的内积$(u,g)$
 
-(u,g)=Tg存在唯一解，当且仅当T是一个有界算子
+$(u,g)=Tg$存在唯一解，当且仅当$T$是一个有界算子
 
 那么，问题就转化为了：
 
-1(u,g)是不是一个内积
+1 $(u,g)$是不是一个内积
 
-2Tg是不是一个有界算子
+2 $Tg$是不是一个有界算子
 
-首先我们回答第一个问题，H_0^1空间内这是不是一个内积，或者说，对于这样的Soblev空间如何定义内积。
+首先我们回答第一个问题，$H_0^1$空间内这是不是一个内积，或者说，对于这样的Soblev空间如何定义内积。
 
-要想证明内积，实际上是可以通过范数诱导得到。根据H_0^1空间的定义:
+要想证明内积，实际上是可以通过范数诱导得到。根据$H_0^1$空间的定义:
 
-||u||H02=||u||L22+∑j=1||∂xju||L22 
+```math
+\|u\|_{H_0^1}^2=\|u\|_{L^2}^2+\sum_{j=1}^{n}\|\partial_{x_j}u\|_{L^2}^2
+```
 
 这样定义实际上希望满足Cauchy性，一个解的Cauchy列的极限希望是这个解，而对于偏微分方程就需要原函数接近的同时导数也接近，因此这样定义标准内积。
 
 在这个基础上，用范数诱导内积。得到：
 
-&lt;u,g&gt;H01=∫Ωug+∇u⋅∇g
+```math
+\langle u,g\rangle_{H_0^1}=\int_{\Omega}ug+\nabla u\cdot\nabla g
+```
 
-这实际上可以通过积分得到，考虑到g在H_0^1上，所以在边界处取零，无需考虑边界项，因此
+这实际上可以通过积分得到，考虑到g在$H_0^1$上，所以在边界处取零，无需考虑边界项，因此
 
-我们确实可以把原问题转化为 ∫Ωug+∇u⋅∇g=∫Ωfg 
+我们确实可以把原问题转化为
+
+```math
+\int_{\Omega}ug+\nabla u\cdot\nabla g=\int_{\Omega}fg
+```
 
 接下来，我们就需要回答两个问题，这么诱导能不能诱导出一个内积，以及 $\int fg$ 是不是有界的。
 
@@ -271,13 +351,15 @@ u-\Delta u = f
 
 对称性 $\langle u,g\rangle=\langle g,u\rangle$，双线性 $\langle au_1+bu_2,g\rangle=a\langle u_1,g\rangle+b\langle u_2,g\rangle$，正定 $\langle u,u\rangle \ge 0$ 确实都是满足的。
 
-这三条性质同时满足，这确实是一个内积。而且在H_0^1的框架下，是一个有界的量。
+这三条性质同时满足，这确实是一个内积。而且在$H_0^1$的框架下，是一个有界的量。
 
 接下来，我们验证右边是一个有界算子，将f视作一个固定的函数，那么
 
-Tu:u→∫Ωfu 是一个从Soblev空间到实数的一个泛函，而且也确实满足：
+$Tu:u\to\int_{\Omega}fu$ 是一个从Soblev空间到实数的一个泛函，而且也确实满足：
 
-∫Ωfg≤∫Ω|f|2dx∫|g|2≤∫Ω|f|2dx∫Ω(|g|2+|∇g|2)dx=C||g||H01 
+```math
+\int_{\Omega}fg\le\int_{\Omega}|f|^{2}\,dx\int|g|^{2}\le\int_{\Omega}|f|^{2}\,dx\int_{\Omega}(|g|^{2}+|\nabla g|^{2})\,dx=C\|g\|_{H_0^1}
+```
 
 在凑成Reisz表示定理的羁绊之后我们直接套用结论，很好，结果是有界的。
 
@@ -291,19 +373,31 @@ Tu:u→∫Ωfu 是一个从Soblev空间到实数的一个泛函，而且也确�
 
 这就需要使用Poincre不等式证明：
 
-∫f2dx≤C∫|∇f|2dx 
+```math
+\int f^{2}\,dx\le C\int|\nabla f|^{2}\,dx
+```
 
 对于一个有界区域这是成立的，因为我们可以先考虑一维的情形
 
-∫f2dx≤∫ab∫axff′dsdx≤∫abfdx∫abf′≤(b−a)(∫abf2dx)1/2(∫ab(f′)2dx)1/2 
+```math
+\int f^{2}\,dx\le\int_{a}^{b}\int_{a}^{x}ff'\,ds\,dx\le\int_{a}^{b}f\,dx\int_{a}^{b}f'\le(b-a)\left(\int_{a}^{b}f^{2}\,dx\right)^{1/2}\left(\int_{a}^{b}(f')^{2}\,dx\right)^{1/2}
+```
 
 而对于高维的情况，已知这样对于每一个变量都成立，即：
 
-∫f2dx≤C∫∂xif2dx 通过取最大 sup{|xj−yj||x,y∈Ω} 的方法给出一个估计： ∫f2dx≤C∫|Df|2dx 
+```math
+\int f^{2}\,dx\le C\int(\partial_{x_i}f)^{2}\,dx
+```
+
+通过取最大 $\sup\{|x_j-y_j|:x,y\in\Omega\}$ 的方法给出一个估计：
+
+```math
+\int f^{2}\,dx\le C\int|Df|^{2}\,dx
+```
 
 但这样的常数选取实际上依赖于有界区间,在此基础上，介绍另一个不等式，Hardy不等式，适用于处理误解区间的情形。
 
-通过这些证明原函数可以被高阶导数控制，可以证明$C\|\nabla u\| \ge \|u\|_{H_0^1}$ 因此可以得到两种内积的等价性，证明 ∫Ω∇u⋅∇g=∫Ωfg 也存在唯一解
+通过这些证明原函数可以被高阶导数控制，可以证明$C\|\nabla u\| \ge \|u\|_{H_0^1}$ 因此可以得到两种内积的等价性，证明 $\int_{\Omega}\nabla u\cdot\nabla g=\int_{\Omega}fg$ 也存在唯一解
 
 当然，我们还可以证明更一般的情形，也就是Lax-Milgram定理所阐述的情形
 
@@ -311,17 +405,23 @@ Tu:u→∫Ωfu 是一个从Soblev空间到实数的一个泛函，而且也确�
 
 1偏微分方程的弱形式：
 
-考虑一个经典的热方程： ∇⋅(c∇u)=−f 
+考虑一个经典的热方程：
 
-考虑Dirchlet边界条件： ，u=g，x∈∂Ω 
+```math
+\nabla\cdot(c\nabla u)=-f
+```
+
+考虑Dirchlet边界条件：，$u=g$，$x\in\partial\Omega$
 
 这个方程差不多已经出现过很多次，我们引入变分操作，实际上就是把能够乘进去的v全都乘一遍，然后将其做积分
 
-∫∇⋅(c∇u)vdx=−∫fvdx 
+```math
+\int\nabla\cdot(c\nabla u)\,v\,dx=-\int fv\,dx
+```
 
 我们要求对于任意的v都能够满足方程，这样就能求得一个解。
 
-所以什么是“能够乘进去的v”呢？可以考虑一个好函数空间 ϕ(x) ：
+所以什么是“能够乘进去的v”呢？可以考虑一个好函数空间 $\phi(x)$ ：
 
 好函数要求是无限可微的，而且好函数空间具有紧支撑集。
 
@@ -329,25 +429,33 @@ Tu:u→∫Ωfu 是一个从Soblev空间到实数的一个泛函，而且也确�
 
 有一个“好函数”作伙伴，”不那么好函数“u(x)，只需要满足可积性条件，也可以求导了
 
-∫v(x)ϕ(x)dx=−∫u(x)ϕ(x)dx 
+```math
+\int v(x)\phi(x)\,dx=-\int u(x)\phi(x)\,dx
+```
 
 如果对任意的好函数 $\phi(x)$ 都能满足这样的题意，那么就称此时的v是一个弱导数，此后我们如果不加以说明，所有的导数都是以弱导数为基础，包括梯度项
 
-原本的可积性条件就是平方可积 ∫f2dx<∞ ,此后不加以说明，
+原本的可积性条件就是平方可积 $\int f^{2}\,dx<\infty$ ,此后不加以说明，
 
 回到原本的变分问题：
 
 如果我们对于v加一些限制，它需要在 $\Omega$ 上是一个紧支集，意味着它在边界处取零
 
-这样就可以化简为一个对称的: ∫c∇u(x)⋅∇v(x)dx=∫fvdx 
+这样就可以化简为一个对称的:
 
-基于此，我们就得到了这个方程解的存在空间，需要一阶导数L^2与原函数L^2平方可积。
+```math
+\int c\nabla u(x)\cdot\nabla v(x)\,dx=\int fv\,dx
+```
+
+基于此，我们就得到了这个方程解的存在空间，需要一阶导数$L^2$与原函数$L^2$平方可积。
 
 平方可积也并非是随便搞的，原函数的平方可积是基础，导数平方可积这实际上就是利用Cauchy不等式：
 
-∫c(x)∇u⋅∇v≤||c(x)||∞∫|∇u(x)|2dx∫|∇v(x)|2dx<∞ 
+```math
+\int c(x)\nabla u\cdot\nabla v\le\|c(x)\|_{\infty}\int|\nabla u(x)|^{2}\,dx\int|\nabla v(x)|^{2}\,dx<\infty
+```
 
-因此，我们就得到了Soblev空间，这在偏微分方程界的地位相当于线性方程组之中一个欧式空间R^n
+因此，我们就得到了Soblev空间，这在偏微分方程界的地位相当于线性方程组之中一个欧式空间$R^n$
 
 Reisz定理说明，这样的方程必然是存在唯一解的，但是R老师并没告诉怎么求解这个问题。
 
@@ -355,19 +463,23 @@ Reisz定理说明，这样的方程必然是存在唯一解的，但是R老师�
 
 这样的子空间也就是大名鼎鼎的”有限元空间“，构造有限元空间，生成有限元基函数并且求解有限元方程组的整个过程就被称之为”有限元方法“。
 
-回到原问题之中：如果我们已知函数处在一个有限维的有限元空间 Uh ，从中任意选取试探函数 vh ，都存在 uh 
+回到原问题之中：如果我们已知函数处在一个有限维的有限元空间 $U_h$ ，从中任意选取试探函数 $v_h$ ，都存在 $u_h$
 
-∫c(x)DuhDvhdx=∫fvhdx ,若将左项写成 a(uh,vh)=∫Ωc(x)uhvh 右项写成内积的形式
+```math
+\int c(x)\,Du_h\,Dv_h\,dx=\int fv_h\,dx
+```
 
-也可以写成 ，a(uh,vh)=(f,vh)，∀vh∈Uh ,
+，若将左项写成 $a(u_h,v_h)=\int_{\Omega}c(x)u_h v_h$ 右项写成内积的形式
 
-已知有限元空间是一个有限维的网络，因此我们可以选取一组基 {ϕ1,ϕ2,⋯,ϕn} , uh=∑uiϕi 
+也可以写成 ，$a(u_h,v_h)=(f,v_h)$，$\forall v_h\in U_h$ ,
 
-其中 a(uh,ϕi)=∑uja(ϕi,ϕj)=(f,ϕj) 
+已知有限元空间是一个有限维的网络，因此我们可以选取一组基 $\{\phi_1,\phi_2,\cdots,\phi_n\}$ , $u_h=\sum_i u_i\phi_i$
 
-这实际上最终将会构成一个矩阵 （）A=（a(ϕi,ϕj)）u=(ui),v=(f,ϕj) 
+其中 $a(u_h,\phi_i)=\sum_j u_j a(\phi_i,\phi_j)=(f,\phi_j)$
 
-这样实际上就构成了一个线性方程组Au = v
+这实际上最终将会构成一个矩阵 （）$A=(a(\phi_i,\phi_j))$，$u=(u_i)$，$v=(f,\phi_j)$
+
+这样实际上就构成了一个线性方程组$Au=v$
 
 关键在于如何求解这个刚度矩阵A之中的每个元素了，而且既然基函数是我们亲自选的，这个A当然得是一个好矩阵：它是稀疏的，大部分元素都是零。
 
@@ -375,33 +487,61 @@ Reisz定理说明，这样的方程必然是存在唯一解的，但是R老师�
 
 我们举个最简单的1d网络剖分为例：[a，b]区间内，划分n个区域共0-N，总共N+1个点
 
-这样就很自然的得到一组基所需要满足的条件： ϕj(xi)=δij ，n个点，n个基，可以确定一个n次方程组，得到一组拉格朗日基底。
+这样就很自然的得到一组基所需要满足的条件： $\phi_j(x_i)=\delta_{ij}$ ，n个点，n个基，可以确定一个n次方程组，得到一组拉格朗日基底。
 
 但还需要考虑稀疏性：因此需要构造一个分片多项式的函数，例如线性函数就是一次元，二次函数就是二次元，以此类推。
 
 举个线性元的例子：假设考虑
 
-那就是 ϕj(x)=(x/h−(j−1))I[j−1h,jh]+((j+1)−x/h)I[jh,j+1h],j=1,2,3,⋯,N−1 
+那就是
 
-（ϕ0(x)=（1−x/h)I[0,h],ϕN(x)=(N−1)h+x/h)I[N−1h,Nh] 
+```math
+\phi_j(x)=\left(x/h-(j-1)\right)I_{[(j-1)h,\,jh]}+\left((j+1)-x/h\right)I_{[jh,\,(j+1)h]},\quad j=1,2,3,\cdots,N-1
+```
+
+```math
+\phi_0(x)=\left(1-x/h\right)I_{[0,h]},\quad\phi_N(x)=\left((N-1)h+x/h\right)I_{[(N-1)h,\,Nh]}
+```
 
 这样，就可以考虑根据分片性质得到稀疏矩阵，仅仅在主对角线和副对角线上生成一个三对角矩阵。此时考虑从1到N+1开始编号
 
 首先考虑 $i=2,3,\cdots,N$
 
-对角线上 Aii=1h2∫i−2hihc(x)dx,Aii−1=−1h2∫i−2hi−1hc(x)dx,Aii+1=−1h2∫i−1hihc(x)dx 
+对角线上
 
-$i=1,N+1$ 时需要考虑边界条件 $A_{1,1}=1/h^2\int_0^hc(x)dx,A_{N+1,N+1}=1/h^2\int_{N-1h}^{Nh}c(x)$
+```math
+\begin{aligned}
+A_{ii}&=\frac{1}{h^{2}}\int_{(i-2)h}^{ih}c(x)\,dx,\\
+A_{i,i-1}&=-\frac{1}{h^{2}}\int_{(i-2)h}^{(i-1)h}c(x)\,dx,\\
+A_{i,i+1}&=-\frac{1}{h^{2}}\int_{(i-1)h}^{ih}c(x)\,dx
+\end{aligned}
+```
 
-（）bj=（f,ϕj）=∫(j−2)hj−1hf(x)(x/h−j+2)dx+∫(j−1)hjhf(x)(−x/h+j)dx,j=2,3,4,⋯,N=∫0hf(x)(1−x/h)dx,j=1=∫N−1hNhf(x)(x/h−(N−1)h)dx,j=N+1 
+$i=1,N+1$ 时需要考虑边界条件 $A_{1,1}=1/h^2\int_0^hc(x)dx,A_{N+1,N+1}=1/h^2\int_{(N-1)h}^{Nh}c(x)$
+
+（）
+
+```math
+\begin{aligned}
+b_j&=(f,\phi_j)\\
+&=\int_{(j-2)h}^{(j-1)h}f(x)(x/h-j+2)\,dx+\int_{(j-1)h}^{jh}f(x)(-x/h+j)\,dx,\\
+&\qquad j=2,3,4,\cdots,N\\
+&=\int_{0}^{h}f(x)(1-x/h)\,dx,\quad j=1\\
+&=\int_{(N-1)h}^{Nh}f(x)\left(x/h-(N-1)h\right)\,dx,\quad j=N+1
+\end{aligned}
+```
 
 与此同时，还需要对于边界项进行额外的考虑，对于1d网络，实际上就是要让
 
-u1=ua,uN+1=ub 
+```math
+u_1=u_a,\quad u_{N+1}=u_b
+```
 
 调整刚度矩阵
 
-A[1,:]=0,A[1,1]=1,A[N+1,:]=0,A[N+1,N+1]=1,b[0]=ua,b[N+1]=ub 
+```math
+A[1,:]=0,\quad A[1,1]=1,\quad A[N+1,:]=0,\quad A[N+1,N+1]=1,\quad b[0]=u_a,\quad b[N+1]=u_b
+```
 
 有限元空间划分网格-构造基函数-计算参考点-组装刚度矩阵-考虑边界条件-求解线性方程组，这样我们就求解一个有限元解。
 
@@ -409,92 +549,123 @@ A[1,:]=0,A[1,1]=1,A[N+1,:]=0,A[N+1,N+1]=1,b[0]=ua,b[N+1]=ub
 
 一方面可以使用三角形网格，另一方面可以采用矩形网络。一般情况下，不规则网络采用三角形划分，规则网络采用矩形划分。
 
-我们首先考虑选取N个有限元单位,N_m个节点
+我们首先考虑选取$N$个有限元单位,$N_m$个节点
 
-E_n表示第n个有限元单位，Z_k为第k个节点。
+$E_n$表示第n个有限元单位，$Z_k$为第k个节点。
 
-P是一个N_m*N_m维信息矩阵，表示一个邻点矩阵。
+P是一个$N_m\times N_m$维信息矩阵，表示一个邻点矩阵。
 
-T是一个N*N_m维信息矩阵，表示每个有限元单位上所包含节点
+T是一个$N\times N_m$维信息矩阵，表示每个有限元单位上所包含节点
 
 首先，依然是需要首先构造一个有限元函数空间，这包括构造有限元函数的基。这实际上依然是类似于一维时的操作，构造一组拉格朗日基底。
 
-考虑X_k一系列的节点，共有N_b个节点，依然是可以构造对应的拉格朗日基底函数。
+考虑$X_k$一系列的节点，共有$N_b$个节点，依然是可以构造对应的拉格朗日基底函数。
 
 1. 三角形网格上的线性元
-2. 1 参考单元上的基函数 对于参考三角形 K^（顶点 (0,0),(1,0),(0,1)）：
+2. 1 参考单元上的基函数 对于参考三角形 $\hat{K}$（顶点 $(0,0),(1,0),(0,1)$）：
 
-节点	基函数 ϕi(ξ,η) (0,0)	ϕ1=1−ξ−η (1,0)	ϕ2=ξ (0,1)	ϕ3=η
+```math
+\begin{array}{cc}
+\text{节点} & \text{基函数 }\phi_i(\xi,\eta)\\
+(0,0) & \phi_1=1-\xi-\eta\\
+(1,0) & \phi_2=\xi\\
+(0,1) & \phi_3=\eta
+\end{array}
+```
 
  2.2 实际单元的映射
 
 实际单元 K 的顶点为 (x1,y1),(x2,y2),(x3,y3)，映射关系如下：
 
-[xy]=[x1y1]+[x2−x1x3−x1y2−y1y3−y1][ξη]
+```math
+\begin{bmatrix}x\\ y\end{bmatrix}
+=\begin{bmatrix}x_1\\ y_1\end{bmatrix}
++\begin{bmatrix}x_2-x_1 & x_3-x_1\\ y_2-y_1 & y_3-y_1\end{bmatrix}
+\begin{bmatrix}\xi\\ \eta\end{bmatrix}
+```
 
 雅可比矩阵 J 定义为：
 
-J=[∂x∂ξ∂x∂η∂y∂ξ∂y∂η]
+```math
+J=\begin{bmatrix}
+\frac{\partial x}{\partial\xi} & \frac{\partial x}{\partial\eta}\\
+\frac{\partial y}{\partial\xi} & \frac{\partial y}{\partial\eta}
+\end{bmatrix}
+```
 
 ## 2.3 单元刚度矩阵计算
 
 对于单元 En，其刚度矩阵元素定义为：
 
-An,αβ=∫Enc(x)∇ϕnα⋅∇ϕnβdx
+```math
+A_{n,\alpha\beta}=\int_{E_n}c(x)\nabla\phi_{n\alpha}\cdot\nabla\phi_{n\beta}\,dx
+```
 
 ### 参考单元上的积分转换
 
-通过坐标映射将实际单元积分转化为参考单元 K^ 上的计算，公式变为：
+通过坐标映射将实际单元积分转化为参考单元 $\hat{K}$ 上的计算，公式变为：
 
-An,αβ=∫K^c(x(ξ,η))(∇ϕα)T(JJT)−1(∇ϕβ)|detJ|dξdη
+```math
+A_{n,\alpha\beta}=\int_{\hat{K}}c(x(\xi,\eta))(\nabla\phi_{\alpha})^{T}(JJ^{T})^{-1}(\nabla\phi_{\beta})|\det J|\,d\xi\,d\eta
+```
 
 ### 线性元的梯度特性
 
 对于三角形线性单元，形函数的梯度为常数，具体为：
 
-∇ϕ1=[−1−1],∇ϕ2=[10],∇ϕ3=[01]
+```math
+\nabla\phi_1=\begin{bmatrix}-1\\ -1\end{bmatrix},\quad\nabla\phi_2=\begin{bmatrix}1\\ 0\end{bmatrix},\quad\nabla\phi_3=\begin{bmatrix}0\\ 1\end{bmatrix}
+```
 
-### 常数系数简化（c(x)=cn）
+### 常数系数简化（$c(x)=c_n$）
 
 若扩散系数 c(x) 在单元 En 内近似为常数 cn，则单元刚度矩阵可简化为：
 
-An=cn|detJ|⋅BT(JJT)−1B
+```math
+A_n=c_n|\det J|\cdot B^{T}(JJ^{T})^{-1}B
+```
 
 其中，矩阵 B 由形函数梯度构成： 
 
-B=[∇ϕ1,∇ϕ2,∇ϕ3]
+```math
+B=[\nabla\phi_1,\nabla\phi_2,\nabla\phi_3]
+```
 
 ## 2.4 载荷向量计算
 
 单元 En 的载荷向量元素定义为：
 
-Fn,α=∫Enf(x)ϕnα(x)dx
+```math
+F_{n,\alpha}=\int_{E_n}f(x)\phi_{n\alpha}(x)\,dx
+```
 
 ### 参考单元上的积分转换
 
-通过坐标映射将实际单元积分转化为参考单元 K^ 上的计算，公式变为：
+通过坐标映射将实际单元积分转化为参考单元 $\hat{K}$ 上的计算，公式变为：
 
-Fn,α=∫K^f(x(ξ,η))ϕα(ξ,η)|detJ|dξdη
+```math
+F_{n,\alpha}=\int_{\hat{K}}f(x(\xi,\eta))\phi_{\alpha}(\xi,\eta)|\det J|\,d\xi\,d\eta
+```
 
-首先考虑三角形的基底，构造一个(x_i,y_i)的三个点，这将会对应三个基函数。
+首先考虑三角形的基底，构造一个$(x_i,y_i)$的三个点，这将会对应三个基函数。
 
 我们可以通过规范三角形，三个点分别为(0,0),(0,1),(1,0)，分别构造三个basis函数：
 
-对应的三个基函数分别是1-x-y,x,y，取值限制在这个小三角形单元上。
+对应的三个基函数分别是$1-x-y$,$x$,$y$，取值限制在这个小三角形单元上。
 
 对于第n个小三角形单元，可以得到三个基函数 $\phi_{p_s}(x)$，$p$ 表示节点标号。
 
-在得到基函数之后，就可以得到刚度矩阵A,A刚度矩阵实际上有3*N行，其中上述的积分实际上是T()
+在得到基函数之后，就可以得到刚度矩阵$A$,$A$刚度矩阵实际上有$3\times N$行，其中上述的积分实际上是T()
 
-本质上，狄利克雷边界条件*u*=*g*给出了所有边界有限元节点处的解。
+本质上，狄利克雷边界条件$u=g$给出了所有边界有限元节点处的解。
 
-由于有限元解*uh*=∑_{*j*=1}^{*Nb}**u_j**φ_j*中的系数*uj*，实际上就是有限元节点*Xj*（*j*=1,⋯,*Nb*）处的数值解，
+由于有限元解$u_h=\sum_{j=1}^{N_b}u_j\varphi_j$中的系数$u_j$，实际上就是有限元节点$X_j$（$j=1,\cdots,N_b$）处的数值解，
 
-因此我们其实已知那些对应于边界有限元节点的*uj*。
+因此我们其实已知那些对应于边界有限元节点的$u_j$。
 
 需注意，boundarynodes(2,:)存储了所有边界有限元节点的全局节点编号。
 
-若*m*∈boundarynodes(2,:)，则第*m*个方程被称为边界节点方程。
+若$m\in$ boundarynodes(2,:)，则第$m$个方程被称为边界节点方程。
 
-设*nbn*为边界节点的数量；
+设$nbn$为边界节点的数量；
 
