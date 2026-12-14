@@ -100,7 +100,7 @@ $(2)u′ \in Im(Φ)^⊥, Φ^⊤u′ = 0$
 
 而且这样的话，$Φ⊤Φ = R^⊤Q^⊤QR = R^⊤R$ , 就自发的形成了一个以R为因子的Cholesky分解，关于已有的半正定矩阵$Φ^⊤Φ \in R^d$. One then has, since R is
 invertible,
-(Φ⊤Φ)ˆθ = Φ⊤y ⇔ R⊤Q⊤QRˆθ = R⊤Q⊤y ⇔ R⊤Rˆθ = R⊤Q⊤y ⇔ Rˆθ = Q⊤y.
+$(\Phi^{\top}\Phi)\hat\theta = \Phi^{\top}y \Leftrightarrow R^{\top}Q^{\top}QR\hat\theta = R^{\top}Q^{\top}y \Leftrightarrow R^{\top}R\hat\theta = R^{\top}Q^{\top}y \Leftrightarrow R\hat\theta = Q^{\top}y$.
 It only remains to solve a triangular linear system, which is easy. The overall running
 time complexity remains O(d3). The conjugate gradient algorithm can also be used (see
 Golub and Loan, 1996, for details).
@@ -108,12 +108,12 @@ Golub and Loan, 1996, for details).
 直接将其看作一个函数极小化问题然后去求解：梯度下降算法
 
 We can bypass the need for matrix inversion or factorization using
-gradient descent (GD). It consists in approximately minimizing bR by taking an initial
-point θ0 ∈ Rd and iteratively going toward the minimizer by following the opposite of the
+gradient descent (GD). It consists in approximately minimizing $\widehat{R}$ by taking an initial
+point $\theta_0 \in \mathbb{R}^d$ and iteratively going toward the minimizer by following the opposite of the
 gradient:
-θt = θt−1 − γbR′(θt−1) for t > 1,
-where γ > 0 is the step size. When these iterates converge, they do toward the OLS
-estimator since a fixed-point θ satisfies bR′(θ) = 0. We will study such algorithms in
+$\theta_t = \theta_{t-1} - \gamma\widehat{R}'(\theta_{t-1})$ for $t > 1$,
+where $\gamma > 0$ is the step size. When these iterates converge, they do toward the OLS
+estimator since a fixed-point $\theta$ satisfies $\widehat{R}'(\theta) = 0$. We will study such algorithms in
 chapter 5, with running-time complexities going down to linear in d, e.g., O(nd).
 
 
@@ -212,7 +212,7 @@ $$
 $$
 
 Proposition 3.3 (风险的分解对于固定最小二乘法的设计) Under the linear
-model and fixed design assumptions made in this section, for any θ ∈ Rd, we have R∗ = σ2
+model and fixed design assumptions made in this section, for any $\theta \in \mathbb{R}^d$, we have $R^{*} = \sigma^2$
 and
 
 $\mathcal R(θ) − \mathcal R^∗ = \|θ − θ^∗\|_{\hat \Sigma}^2$其中$\hat Σ = \frac 1
@@ -428,22 +428,22 @@ $$
 
 Exercise 3.6 计算经验风险，若使用$θ^⊤Λθ$替换原本的正则项$λ\|θ\|_2^2$其中$Λ\in R^{d×d}$是一个正定矩阵
 
-Exercise 3.7 () Consider the “leave-one-out” estimator θ−i
-λ ∈ Rd obtained, for each
-i ∈ {1, . . . , n}, by minimizing 1
-n
-P
-j6=i(yj − θ⊤ϕ(xj ))2 + λkθk22
-. Given the matrix H =
-Φ(Φ⊤Φ + nλI)−1Φ⊤ ∈ Rn×n, and its diagonal h = diag(H) ∈ Rn, show that
-1
-n
-Xn
-i=1
-(yi − ϕ(xi)⊤θ−i
-λ )2 =
-1
-nk(I − Diag(h))−1(I − H)yk22
+Exercise 3.7 () Consider the “leave-one-out” estimator $\theta^{-i}_{\lambda} \in \mathbb{R}^d$ obtained, for each
+$i \in \{1, \ldots, n\}$, by minimizing
+
+```math
+\frac{1}{n}\sum_{j6=i}(y_j - \theta^{\top}\phi(x_j))^2 + \lambda\|\theta\|_2^2
+```
+
+. Given the matrix $H =
+\Phi(\Phi^{\top}\Phi + n\lambda I)^{-1}\Phi^{\top} \in \mathbb{R}^{n\times n}$, and its diagonal $h = \mathrm{diag}(H) \in \mathbb{R}^n$, show that
+
+```math
+\frac{1}{n}\sum_{i=1}^{n}
+(y_i - \phi(x_i)^{\top}\theta^{-i}_{\lambda})^2 =
+\frac{1}{n}\|(I - \mathrm{Diag}(h))^{-1}(I - H)y\|_2^2
+```
+
 ,
 where Diag(h) denotes the diagonal matrix with h as its diagonal. Hint: use Woodbury
 matrix identities from section 1.1.3.

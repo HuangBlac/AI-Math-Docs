@@ -135,21 +135,21 @@ ERM 是找函数 \( \hat{f} \in \mathcal{F} \)（假设空间）最小化经验�
 
 ### 1. 次高斯分布的定义与尾部估计
 
-**次高斯分布**（sub-Gaussian）的核心是**矩生成函数（MGF）的指数上界**：若随机变量 X 满足存在 σ² > 0，使得对所有 s ∈ ℝ，
+**次高斯分布**（sub-Gaussian）的核心是**矩生成函数（MGF）的指数上界**：若随机变量 $X$ 满足存在 $\sigma^2 > 0$，使得对所有 $s \in \mathbb{R}$，
 
 $$\mathbb{E}\,(e^{sX}) \leq \exp\left(\frac{\sigma^2 s^2}{2}\right)$$
 
-则称 X 服从参数为 σ² 的次高斯分布，记为 X ~ sub-G(σ²)。
+则称 $X$ 服从参数为 $\sigma^2$ 的次高斯分布，记为 $X \sim \mathrm{sub\text{-}G}(\sigma^2)$。
 
-**尾部估计**：由 Markov 不等式（P(X > t) ≤ P(e^{sX} > e^{st}) ≤ e^{-st} E(e^{sX})），结合 MGF 的上界，取最优 s 可得：
+**尾部估计**：由 Markov 不等式（$P(X > t) \le P(e^{sX} > e^{st}) \le e^{-st} E(e^{sX})$），结合 MGF 的上界，取最优 $s$ 可得：
 
 $$P(X > t) \leq \exp\left(-\frac{t^2}{2\sigma^2}\right)$$
 
-同理对双侧尾部 P(|X| > t)，可得 P(|X| > t) ≤ 2exp(-t²/(2σ²))，体现 "次高斯分布尾部指数衰减" 的性质。
+同理对双侧尾部 $P(|X| > t)$，可得 $P(|X| > t) \le 2\exp(-t^2/(2\sigma^2))$，体现 "次高斯分布尾部指数衰减" 的性质。
 
 ### 2. 次高斯分布的线性不变性
 
-若 X ~ sub-G(σ²)，则对任意向量 u，线性组合 u^T X 仍服从次高斯分布：
+若 $X \sim \mathrm{sub\text{-}G}(\sigma^2)$，则对任意向量 $u$，线性组合 $u^T X$ 仍服从次高斯分布：
 
 $$u^T X \sim \text{sub-G}(\sigma^2 \|u\|_2^2)$$
 
@@ -157,11 +157,11 @@ $$u^T X \sim \text{sub-G}(\sigma^2 \|u\|_2^2)$$
 
 ### 3. Hoeffding 引理：有界随机变量的次高斯性
 
-对**有界随机变量** X ∈ [a, b]，定义矩生成函数的对数 ψ(s) = log E(e^{sX})，则：
+对**有界随机变量** $X \in [a, b]$，定义矩生成函数的对数 $\psi(s) = \log E(e^{sX})$，则：
 
-- 一阶导数：ψ'(s) = E(e^{sX}) / E(Xe^{sX}) = E_α(X)（其中 dα = e^{sX} dP / E(e^{sX}) 是 "倾斜测度"）；
+- 一阶导数：$\psi'(s) = E(e^{sX}) / E(Xe^{sX}) = E_\alpha(X)$（其中 $d\alpha = e^{sX}\, dP / E(e^{sX})$ 是 "倾斜测度"）；
 
-- 二阶导数：ψ''(s) = Var_α(X)（倾斜测度下的方差），且由 X 有界 [a, b]，得方差上界：
+- 二阶导数：$\psi''(s) = \mathrm{Var}_\alpha(X)$（倾斜测度下的方差），且由 $X$ 有界 $[a, b]$，得方差上界：
 
     $$\text{Var}_\alpha(X) \leq \frac{(b-a)^2}{4}$$
 
@@ -169,7 +169,7 @@ $$u^T X \sim \text{sub-G}(\sigma^2 \|u\|_2^2)$$
 
     $$\psi(s) \leq \frac{(b-a)^2 s^2}{4}$$
 
-    即 E(e^{sX}) ≤ exp((b-a)²s²/4)，故有界随机变量是次高斯分布（参数 σ² = (b-a)²/4）。
+    即 $E(e^{sX}) \le \exp((b-a)^2 s^2/4)$，故有界随机变量是次高斯分布（参数 $\sigma^2 = (b-a)^2/4$）。
 
 ---
 *添加时间: 2026-04-07*
@@ -180,7 +180,7 @@ $$u^T X \sim \text{sub-G}(\sigma^2 \|u\|_2^2)$$
 
 ### 1. 最大值的期望与大偏差（次高斯情形）
 
-设 Z = max_{1≤i≤N} X_i，其中 X_i 是次高斯随机变量（满足 E[e^{sX_i}] ≤ exp(σ_i² s²/2)），则：
+设 $Z = \max_{1\le i\le N} X_i$，其中 $X_i$ 是次高斯随机变量（满足 $E[e^{sX_i}] \le \exp(\sigma_i^2 s^2/2)$），则：
 
 #### 期望估计（MGF 技巧）
 
@@ -188,11 +188,11 @@ $$u^T X \sim \text{sub-G}(\sigma^2 \|u\|_2^2)$$
 
 $$\mathbb{E}[Z] = \frac{1}{s} \mathbb{E}[\log e^{sZ}] \leq \frac{1}{s} \log \mathbb{E}[e^{sZ}]$$
 
-再由 "最大值的 MGF ≤ 各变量 MGF 之和"（E[e^{sZ}] = E[max_i e^{sX_i}] ≤ ∑_i E[e^{sX_i}]），结合次高斯 MGF 的上界，得：
+再由 "最大值的 MGF ≤ 各变量 MGF 之和"（$E[e^{sZ}] = E[\max_i e^{sX_i}] \le \sum_i E[e^{sX_i}]$），结合次高斯 MGF 的上界，得：
 
 $$\mathbb{E}[Z] \leq \frac{1}{s} \log N + \frac{1}{2s} \sum \sigma_i^2 s$$
 
-取最优 s = √(2 log N) / σ（假设 σ_i = σ），化简得**期望上界**：
+取最优 $s = \sqrt{2 \log N} / \sigma$（假设 $\sigma_i = \sigma$），化简得**期望上界**：
 
 $$\mathbb{E}[Z] \leq \sigma\sqrt{2\log N}$$
 
@@ -202,17 +202,17 @@ $$\mathbb{E}[Z] \leq \sigma\sqrt{2\log N}$$
 
 $$P(Z > t) = P(\max_i X_i > t) \leq \sum_i P(X_i > t)$$
 
-再由次高斯变量的尾部界 P(X_i > t) ≤ exp(-t²/(2σ²))，得：
+再由次高斯变量的尾部界 $P(X_i > t) \le \exp(-t^2/(2\sigma^2))$，得：
 
 $$P(Z > t) \leq N \exp\left(-\frac{t^2}{2\sigma^2}\right)$$
 
 ### 2. 有限覆盖定理：将 "无限" 转化为 "有限"
 
-考虑高维空间中 "无限个方向 θ" 的最大值 max_{θ∈B_2} θ^T X（B_2 是欧氏单位球），需通过**有限覆盖**将其转化为 "有限个方向 z∈N" 的最大值：
+考虑高维空间中 "无限个方向 $\theta$" 的最大值 $\max_{\theta\in B_2} \theta^T X$（$B_2$ 是欧氏单位球），需通过**有限覆盖**将其转化为 "有限个方向 $z\in N$" 的最大值：
 
 #### 覆盖数（packing 数）
 
-存在有限点集 N ⊂ B_2，使得对任意 θ ∈ B_2，存在 z ∈ N 满足 ‖θ - z‖_2 ≤ ε。覆盖数满足上界：
+存在有限点集 $N \subset B_2$，使得对任意 $\theta \in B_2$，存在 $z \in N$ 满足 $\|\theta - z\|_2 \le \varepsilon$。覆盖数满足上界：
 
 $$N(B_2, \|\cdot\|_2, \varepsilon) \leq \left(\frac{3}{\varepsilon}\right)^d$$
 
@@ -220,7 +220,7 @@ $$N(B_2, \|\cdot\|_2, \varepsilon) \leq \left(\frac{3}{\varepsilon}\right)^d$$
 
 #### 最大值的期望估计（覆盖后）
 
-由覆盖的近似性，max_{θ∈B_2} θ^T X ≤ max_{z∈N} z^T X + ε‖X‖_2。结合次高斯性（若 X 是次高斯向量，‖X‖_2 的期望可控），最终可得：
+由覆盖的近似性，$\max_{\theta\in B_2} \theta^T X \le \max_{z\in N} z^T X + \varepsilon\|X\|_2$。结合次高斯性（若 $X$ 是次高斯向量，$\|X\|_2$ 的期望可控），最终可得：
 
 $$\mathbb{E}\left[\max_{\theta \in B_2} \theta^T X\right] \leq \sigma\sqrt{2\log N}$$
 

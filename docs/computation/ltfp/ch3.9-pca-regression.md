@@ -12,84 +12,62 @@
 PCA and least-squares regression (〔原始导出缺字〕). While regularization is a common way to
 avoid overfitting for least-squares regression (as shown in section 3.6), performing PCA
 and then unregularized OLS provides an alternative with similar behavior. That is, we
-now consider the feature vector ΦV ∈ Rn×k, and minimize ky − ΦV ηk22
+now consider the feature vector $\Phi V \in \mathbb{R}^{n\times k}$, and minimize $\|y - \Phi V \eta\|_2^2$
 with respect
-to η ∈ Rk, with solution η = (V ⊤Φ⊤ΦV )−1V ⊤Φ⊤y, leading to the prediction vector
-ΦV η = ΦV (V ⊤Φ⊤ΦV )−1V ⊤Φ⊤y ∈ Rn.
-If we assume the linear model y = Φθ∗ + ε as in section 3.5, we can compute the
-excess risk of the estimator based on PCA as follows (using E[ε] = 0 and E[εε⊤] = σ2I):
-1
-n
-Eε
-〔原始导出缺字〕
-kΦV η − Φθ∗k22
-〔原始导出缺字〕
-=
-σ2k
-n
+to $\eta \in \mathbb{R}^{k}$, with solution $\eta = (V^{\top}\Phi^{\top}\Phi V)^{-1}V^{\top}\Phi^{\top} y$, leading to the prediction vector
+$\Phi V \eta = \Phi V (V^{\top}\Phi^{\top}\Phi V)^{-1}V^{\top}\Phi^{\top} y \in \mathbb{R}^{n}$.
+If we assume the linear model $y = \Phi\theta_{*} + \varepsilon$ as in section 3.5, we can compute the
+excess risk of the estimator based on PCA as follows (using $E[\varepsilon] = 0$ and $E[\varepsilon\varepsilon^{\top}] = \sigma^{2}I$):
+
+```math
+\begin{aligned}
+&\frac{1}{n}E_{\varepsilon}\text{〔原始导出缺字〕}\|\Phi V \eta - \Phi\theta_{*}\|_2^2\text{〔原始导出缺字〕}\\
+&=
+\frac{\sigma^{2}k}{n}
 +
-1
-n
+\frac{1}{n}
+\left\|
+\Phi V (V^{\top}\Phi^{\top}\Phi V)^{-1}V^{\top}\Phi^{\top}\Phi\theta_{*} - \Phi\theta_{*}
+\right\|_2^2\\
+&=
+\frac{\sigma^{2}k}{n}
++ \theta_{*}^{\top}\widehat\Sigma\theta_{*}
+- \theta_{*}^{\top}\widehat\Sigma V (V^{\top}\widehat\Sigma V)^{-1}V^{\top}\widehat\Sigma\theta_{*}
+\end{aligned}
+```
 
+using that $\widehat\Sigma = \frac{1}{n}\Phi^{\top}\Phi$. We can then use that the columns of $V$ are eigenvectors of $\widehat\Sigma$ so
+that $\widehat\Sigma V = V D$ and $V^{\top}\widehat\Sigma V = D$, for a diagonal matrix $D \in \mathbb{R}^{k\times k}$, leading to
 
+```math
+\begin{aligned}
+&\frac{1}{n}E_{\varepsilon}\text{〔原始导出缺字〕}\|\Phi V \eta - \Phi\theta_{*}\|_2^2\text{〔原始导出缺字〕}\\
+&=
+\frac{\sigma^{2}k}{n}
++ \theta_{*}\widehat\Sigma\theta_{*} - \theta_{*}^{\top} V D V^{\top}\theta_{*}\\
+&=
+\frac{\sigma^{2}k}{n}
++ \theta_{*}\widehat\Sigma\theta_{*} - \theta_{*}^{\top} V V^{\top}\widehat\Sigma V V^{\top}\theta_{*}\\
+&=
+\frac{\sigma^{2}k}{n}
++ \theta_{*}^{\top}(I - V V^{\top})\widehat\Sigma(I - V V^{\top})\theta_{*}.
+\end{aligned}
+```
 
-ΦV (V ⊤Φ⊤ΦV )−1V ⊤Φ⊤Φθ∗ − Φθ∗
-
- 
-
-2
-2
-=
-σ2k
-n
-+ θ⊤
-∗
-bΣ
-θ∗ − θ⊤
-∗
-bΣ
-V (V ⊤bΣV )−1V ⊤bΣθ∗
-using that bΣ = 1
-nΦ⊤Φ. We can then use that the columns of V are eigenvectors of bΣ so
-that bΣV = V D and V ⊤bΣV = D, for a diagonal matrix D ∈ Rk×k, leading to
-1
-n
-Eε
-〔原始导出缺字〕
-kΦV η − Φθ∗k22
-〔原始导出缺字〕
-=
-σ2k
-n
-+ θ∗
-bΣ
-θ∗ − θ⊤
-∗ V DV ⊤θ∗ =
-σ2k
-n
-+ θ∗
-bΣ
-θ∗ − θ⊤
-∗ V V ⊤bΣV V ⊤θ∗
-=
-σ2k
-n
-+ θ⊤
-∗ (I − V V ⊤)bΣ(I − V V ⊤)θ∗.
-Since V is composed of the eigenvectors of bΣ with the k largest eigenvalues, the matrix
-(I − V V ⊤)bΣ(I − V V ⊤) has all of its eigenvalues less than λk+1, where λk+1 is the
-(k+1)th-largest eigenvalue of bΣ, which is less than 1/(k+1) times tr[bΣ] (the sum of all
+Since $V$ is composed of the eigenvectors of $\widehat\Sigma$ with the $k$ largest eigenvalues, the matrix
+$(I - V V^{\top})\widehat\Sigma(I - V V^{\top})$ has all of its eigenvalues less than $\lambda_{k+1}$, where $\lambda_{k+1}$ is the
+$(k+1)$th-largest eigenvalue of $\widehat\Sigma$, which is less than $1/(k+1)$ times $\mathrm{tr}[\widehat\Sigma]$ (the sum of all
 the eigenvalues). Thus, the excess risk of OLS after PCA is less than
-σ2k
-n
-+ kθ∗k22
-tr[bΣ]
-k
-,
-which is similar to equation (3.6) (for ridge regression). A good value of k is then the
-closest integer to kθ∗k2 · (tr[bΣ])1/2√n/σ, leading, up to constants, to the same excess risk
-than for ridge regression, with the identification k ∼ 1
-λ tr[bΣ].
+
+```math
+\frac{\sigma^{2}k}{n}
++ \|\theta_{*}\|_2^2
+\frac{\mathrm{tr}[\widehat\Sigma]}{k},
+```
+
+which is similar to equation (3.6) (for ridge regression). A good value of $k$ is then the
+closest integer to $\|\theta_{*}\|_2 \cdot (\mathrm{tr}[\widehat\Sigma])^{1/2}\sqrt{n}/\sigma$, leading, up to constants, to the same excess risk
+than for ridge regression, with the identification $k \sim \frac{1}{\lambda}\mathrm{tr}[\widehat\Sigma]$.
 
 ## Response:
 2026/7/14 18:45:22
@@ -1198,17 +1176,15 @@ y=20x_2+\varepsilon,
 ## Prompt:
 2026/7/14 19:30:38
 
-Thus, minimizing kΦ−ΦV V ⊤k2
-F is equivalent to maximizing tr
+Thus, minimizing $\|\Phi-\Phi V V^{\top}\|_F^2$ is equivalent to maximizing $\mathrm{tr}$
 〔原始导出缺字〕
-V ⊤Φ⊤ΦV
+$V^{\top}\Phi^{\top}\Phi V$
 〔原始导出缺字〕
 with respect
-to a matrix V ∈ Rd×k with orthonormal columns. Given an eigenvalue decomposition of
-the noncentered empirical covariance matrix bΣ = 1
-nΦ⊤Φ = U Diag(λ)U⊤, with U ∈ Rd×d
-orthogonal and λ a vector with nonincreasing components, an optimal V is obtained by
-taking the first k columns of U; that is, a basis of the principal subspace of dimension k.
+to a matrix $V \in \mathbb{R}^{d\times k}$ with orthonormal columns. Given an eigenvalue decomposition of
+the noncentered empirical covariance matrix $\widehat\Sigma = \frac{1}{n}\Phi^{\top}\Phi = U \mathrm{Diag}(\lambda)U^{\top}$, with $U \in \mathbb{R}^{d\times d}$
+orthogonal and $\lambda$ a vector with nonincreasing components, an optimal $V$ is obtained by
+taking the first $k$ columns of $U$; that is, a basis of the principal subspace of dimension $k$.
 Such a basis can be computed by various algorithms from numerical algebra (Golub and
 Loan, 1996). See exercise 3.9 for a simple alternating optimization algorithm.
 
@@ -1706,13 +1682,11 @@ X=\Phi-\mathbf 1\bar\phi^\top,
 ## Prompt:
 2026/7/14 19:35:20
 
-Given Φ ∈ Rn×d, we consider minimizing kΦ− ADk2
-F with respect to
-D ∈ Rk×d and A ∈ Rn×k. Show that the optimal solution is such that AD is the data
-matrix after performing PCA. Using the singular value decomposition of Φ, show that
-an alternating minimization algorithm that iteratively minimizes kΦ−ADk2
-F with respect
-to A, and then D, converges to the global optimum for almost all initializations of D;
+Given $\Phi \in \mathbb{R}^{n\times d}$, we consider minimizing $\|\Phi- AD\|_F^2$ with respect to
+$D \in \mathbb{R}^{k\times d}$ and $A \in \mathbb{R}^{n\times k}$. Show that the optimal solution is such that $AD$ is the data
+matrix after performing PCA. Using the singular value decomposition of $\Phi$, show that
+an alternating minimization algorithm that iteratively minimizes $\|\Phi-AD\|_F^2$ with respect
+to $A$, and then $D$, converges to the global optimum for almost all initializations of $D$;
 compute the corresponding updates.
 
 ## Response:
@@ -2808,7 +2782,7 @@ D_{t+1}
 ## Prompt:
 2026/7/14 19:59:21
 
-如何证明B = \Phi VV^T就是rank(B)\le k条件下的极小呢？虽然我们可以证明rank B\le k的情况下一定可以分解成AD，因此双条件的优化一定可以转化为\Phi与B在F范数平方下的极小，但是我对于为什么\Phi VV^T就是那个最小的B，虽然我知道它确实很小，是从SVD出发的，但我只是知道在已有\PhiDE的情况下，D,E一定是V的前k个行向量。
+如何证明$B = \Phi VV^T$就是$\mathrm{rank}(B)\le k$条件下的极小呢？虽然我们可以证明$\mathrm{rank}\, B\le k$的情况下一定可以分解成$AD$，因此双条件的优化一定可以转化为$\Phi$与$B$在$F$范数平方下的极小，但是我对于为什么$\Phi VV^T$就是那个最小的$B$，虽然我知道它确实很小，是从SVD出发的，但我只是知道在已有$\Phi DE$的情况下，$D,E$一定是$V$的前$k$个行向量。
 
 ## Response:
 2026/7/14 19:59:24
