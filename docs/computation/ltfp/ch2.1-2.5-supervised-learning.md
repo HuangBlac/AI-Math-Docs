@@ -63,14 +63,12 @@ training data.
 
 此外，由于实际我们只有离散的数据点，所以我们会构造经验风险：
 
-对于一个待预测的函数f : X → Y,一个损失函数: Y × Y → R, and data (xi, yi) ∈ X × Y, i = 1, . . . , n, the empirical risk of f is
+对于一个待预测的函数$f : X \to Y$,一个损失函数: $Y \times Y \to R$, and data $(x_i, y_i) \in X \times Y$, $i = 1, \ldots, n$, the empirical risk of $f$ is
 defined as
-bR(f) =
-1
-n
-Xn
-i=1
-ℓ(yi, f(xi)).
+
+```math
+\widehat{R}(f)=\frac{1}{n}\sum_{i=1}^{n}\ell(y_i, f(x_i)).
+```
 
 ### Bayes Risk and Bayes Predictor: loss伪全知视角能干到多小
 

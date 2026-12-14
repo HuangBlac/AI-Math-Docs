@@ -63,9 +63,9 @@ as real-valued outputs, with so-called convex surrogates of loss functions.
 
 对于二分类问题之中Y只有$\{+1,-1\}$两种，对于这种离散值域的问题，显然就不好做。所以我们需要考虑进行一个操作：凸化。
 
-首先f可以被表示为f(x) = sign(g(x)) ,g(x)为一个可微函数
+首先f可以被表示为$f(x) = \mathrm{sign}(g(x))$ ,$g(x)$为一个可微函数
 
-sign(a) =1 if a > 0 −1 if a < 0.
+$\mathrm{sign}(a) =1 \text{ if } a > 0,\ -1 \text{ if } a < 0.$
 
 但是这个sign不太好，它是不连续的，而且实际上也不能这么直接套进去，因为此时在零点没有定义
 
@@ -79,7 +79,12 @@ $\mathcal{L}(g) = argmin_{(X,Y)\sim \mathbb P}P(f(X)\neq Y) = argmin_{(X,Y)\sim 
 
 $E[Φ_{0-1}(yg(x))]$,
 ```math
-Φ_{0-1}(u)= 1 (u<0),1/2(u = 0),0 (u>0)
+\Phi_{0-1}(u)=
+\begin{cases}
+1, & (u<0),\\
+1/2, & (u = 0),\\
+0, & (u>0).
+\end{cases}
 ```
 因此原函数依然转化为了选取g使得期望极小化的问题
 
